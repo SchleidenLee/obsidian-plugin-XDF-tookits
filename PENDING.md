@@ -138,6 +138,20 @@
 - 改动文件：`src/settings.ts`。
 - 💬 回复：
 
+### G. 结班反馈的 Dify 对接（异步任务 + raw 历史信息 + 尽早落盘）
+
+> 白话：结班整卷批改的重活在 Dify 三条课型流里跑（OCR、批改、点评、排版都在流内）。插件补的是"班级层"的活：认人、配图、喂历史、收结果、写回 vault。（2026-11-30 与老师定稿。）
+
+- [ ] **提交工具 `submit_final_feedback`**：入参 `target`（班级）+ `answer_sheet_folder`（答题卡文件夹，文件名=学员姓名）+ 可选 `course_type`（不传从文件夹名如 `3487_中级讲义` 推断）+ 可选 `students`（只跑指定几个，断点重跑用）+ 可选 `history_lessons`（带最近几课 raw，0=全部）。**立即返回 task_id，不阻塞。**
+- [ ] **课型路由在插件端**：Dify 发布 API 单地址、按 app key 分流；设置页存 base_url + 每课型一个 app key（SecretStorage），课型→key 查表选流。L1教材流未建，留空位报"该课型未配置"。
+- [ ] **历史反馈口径（老师拍板）**：传**学员 raw 记录**（Feedback 文件 `👤 姓名` 下的原始记录/出勤 section，复用 `extract_raw` 的 SQL 过滤口径），**不是** LLM 写过的反馈总结；按课次时间排序拼 `第N课：…`，单人截断上限。
+- [ ] **Dify 调用形态**：先 `POST /files/upload` 传图拿 upload_file_id → `POST /workflows/run`（`response_mode=streaming`，node:http 直连、后台读 SSE 到 `workflow_finished`）——绕开 blocking 100 秒墙与 MCP/Node 超时。inputs 只传 `answer_image` + `history_feedback`，**学员姓名不进 Dify**。
+- [ ] **状态账本（JSONL 追加）+ 尽早落盘**：每人跑完当场写 `{班级}/结班反馈/{学员}.md`（内容=流输出 feedback 成品 MD），批内并发 2；30 人约 10-15 分钟。
+- [ ] **`query_task_progress` / `cancel_task` 实装**：读内存任务（账本兜底），返回每人状态/失败原因；cancel 中止未跑完的，已落盘不动。
+- [ ] **Dify 前置（另一条线）**：三条流 start 加 `history_feedback` 变量 → 发布正式版 → 建 app key。
+- 关联：F 组任务设施由本条落地；E 组 n8n 路线已作废。
+- 💬 回复：
+
 ---
 
 ## ⚪ 待定
