@@ -5,6 +5,15 @@
 
 ---
 
+## 2026-12-08 · 请假学员跳过反馈生成
+
+- `src/xdf/tools.ts`：`generate_daily_feedback` 写回循环开头查 `attendance` 表，学员该课次状态为「请假」时不调 LLM，直接写固定文案「学员请假，无反馈」，结果标 `skipped_due_to_absence: true`；查不到出勤记录或非请假走原流程。
+- **为什么**：请假学员原本照样会被生成正常反馈；定案写固定文案而非纯跳过，避免 pending 计数永远算它没写、下次重撞。数据库可信（attendance 由 base 从 Feedback 文件 `[x] 请假` checkbox 解析），不做 md fallback；固定文案硬编码不做设置项。
+- **验证**：WSL 构建通过；部署测试库 `XDF_Vault_Test`（构建 01:57 版），老师真机实测通过（请假学员得固定文案且未触发 LLM，其他学员照常生成）。
+- 关联：PENDING D 组「出勤感知跳过」候选条目随之销项；分支拓扑说明——改动先落在 `feat/absence-skip-feedback`（基于 G 组分支），再 cherry-pick 为 `feat/absence-skip-clean` 落 main，未把 G 组未验证工作带进 main。
+
+---
+
 ## 2026-11-08 · v0.1.19 发布准备
 
 - 用户确认提交、推送并发布补丁版；同步 `package.json`、`manifest.json` 与 `versions.json` 至 0.1.19，最低 Obsidian 版本仍为 1.11.0。
