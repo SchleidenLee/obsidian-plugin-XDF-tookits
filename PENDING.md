@@ -8,7 +8,15 @@
 
 ## 🟢 进行中
 
-（无。DOC-SYNC 与 DOC-SYNC-2 已完成并移入 DEVLOG。A0、`packageManager` 与代码审查仍未做。）
+### I. 请假学员跳过反馈生成（2026-12-08 老师拍板）
+
+- [ ] **`generate_daily_feedback` 出勤感知跳过** — `src/xdf/tools.ts`
+  - 白话：写反馈前先查 `attendance` 表，该学员这节课勾了「请假」就不调 AI，直接写固定文案「学员请假，无反馈」并在结果里标 `skipped_due_to_absence: true`；查不到出勤记录或不是「请假」就走原流程。
+  - 定案：① 写固定文案而非纯跳过（否则 pending 计数永远算它没写，下次还会重撞）；② 固定文案硬编码，不做设置项；③ 数据库可信，**不做 md 正则 fallback**——attendance 表本身就是从 Feedback 文件的 `[x] 请假` checkbox 解析来的，没记录只当"没勾"，不当请假。
+  - 原候选位置：⚪ 待定 D 组「出勤感知跳过」，本条落地后从 D 组删除。
+  - 💬 回复：
+
+（其余无。DOC-SYNC 与 DOC-SYNC-2 已完成并移入 DEVLOG。A0、`packageManager` 与代码审查仍未做。）
 
 ### 未验证（2026-11-06，保留）
 

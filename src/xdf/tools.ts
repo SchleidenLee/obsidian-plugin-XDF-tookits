@@ -1272,6 +1272,24 @@ export async function callTool(
             )
           : [];
         for (const nameStu of names.length ? names : student ? [student] : []) {
+          // 出勤感知跳过：attendance 表由 base 从 Feedback 文件 [x] 请假 checkbox 解析而来，视为可信
+          const attRows = db.query(
+            `SELECT a.status FROM attendance a
+             JOIN students s ON s.id = a.student_id
+             WHERE a.lesson_id = ? AND s.name = ? AND a.status = '请假'`,
+            [lessonRow.id, nameStu],
+          );
+          if (attRows.length > 0) {
+            const inner = await callTool(ctx, "write_feedback", {
+              target,
+              lesson: Number(lessonRow.lesson_number),
+              student: nameStu,
+              content: "学员请假，无反馈",
+              feedback_type: "student_feedback",
+            });
+            written.push({ student: nameStu, skipped_due_to_absence: true, result: JSON.parse(inner) });
+            continue;
+          }
           const raw = targets
             .filter((s) => String(s.heading_path).includes(nameStu))
             .map((s) => String(s.body ?? ""))
