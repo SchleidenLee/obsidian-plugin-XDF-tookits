@@ -79,7 +79,7 @@ callTool(name, args, ctx)  (tools.ts)
 
 ## 7. 迁移状态与已知缺口
 
-上游 Python 31 工具中：**26 个已完整迁移**，`generate_daily_feedback` 部分迁移（缺智能原始记录补充、出勤跳过、异步进度），`generate_end_of_class_feedback`(+v2) / `cancel_task` 为桩或未实现，`query_task_progress` 返回 `unknown`。
+上游 Python 31 工具中：**26 个已完整迁移**，`generate_daily_feedback` 部分迁移（缺智能原始记录补充、异步进度；出勤跳过已于 2026-12-08 落地：请假学员写固定文案「学员请假，无反馈」），`generate_end_of_class_feedback`(+v2) / `cancel_task` 为桩或未实现，`query_task_progress` 返回 `unknown`。
 
 未迁移的独立模块（仍留 Python/VPS）：OCR 脚本（答题卡识别/压缩）、评分配置（初/中级教材与讲义 JSON）、Grader 评分体系（路由器 + BaseGrader + 雅思/初级教材）、异步任务基础设施（进度文件/日志/子进程）。
 
